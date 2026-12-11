@@ -81,3 +81,21 @@ def test_full_pipeline_on_sample(tmp_path):
     # load() dispatch rejects unknown destinations
     with pytest.raises(ValueError):
         load(pd.DataFrame({"a": [1]}), str(tmp_path / "x.xml"))
+
+
+def test_aggregate_groups_and_summarizes():
+    df = pd.DataFrame({
+        "region": ["west", "east", "west", "east", "west"],
+        "revenue": [10.0, 5.0, 30.0, 15.0, 20.0],
+        "quantity": [1, 2, 3, 4, 5],
+    })
+    out = t.aggregate(df, "region", {"revenue": "sum", "quantity": "mean"})
+    assert list(out["region"]) == ["east", "west"]  # sorted by group key
+    assert list(out["revenue"]) == [20.0, 60.0]
+    assert list(out["quantity"]) == [3.0, 3.0]
+    with pytest.raises(ValueError):
+        t.aggregate(df, "region", {"revenue": "median"})
+    with pytest.raises(ValueError):
+        t.aggregate(df, "nope", {"revenue": "sum"})
+    with pytest.raises(ValueError):
+        t.aggregate(df, "region", {})
