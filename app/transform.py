@@ -80,3 +80,27 @@ def add_column(df: pd.DataFrame, name: str, fn) -> pd.DataFrame:
     out = df.copy()
     out[name] = fn(out)
     return out
+
+
+_AGGREGATIONS = {"sum", "mean", "min", "max", "count"}
+
+
+def aggregate(df: pd.DataFrame, by: str, metrics: dict[str, str]) -> pd.DataFrame:
+    """Group rows by one column and summarize numeric columns.
+
+    The code version of a visual "Summarize" step: metrics maps a column
+    name to one of sum/mean/min/max/count, e.g.
+    aggregate(sales, "region", {"revenue": "sum", "quantity": "mean"}).
+    Groups come back sorted by the group key, one row per group.
+    """
+    if by not in df.columns:
+        raise ValueError(f"unknown column: {by}")
+    if not metrics:
+        raise ValueError("metrics must not be empty")
+    for column, how in metrics.items():
+        if column not in df.columns:
+            raise ValueError(f"unknown column: {column}")
+        if how not in _AGGREGATIONS:
+            raise ValueError(f"unknown aggregation: {how}")
+    grouped = df.groupby(by, as_index=False, sort=True).agg(metrics)
+    return grouped.reset_index(drop=True)
