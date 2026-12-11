@@ -12,7 +12,9 @@ tools do with drag-and-drop, done in code.
 - **Transform** — small chainable cleaning steps (`app/transform.py`):
   normalize column names (`Order Date ` → `order_date`), strip whitespace,
   drop duplicates, fill missing values, coerce columns to numbers, parse
-  dates, filter rows by range, and add derived columns
+  dates, filter rows by range, add derived columns, and group-and-summarize
+  with `aggregate(df, "region", {"revenue": "sum", "quantity": "mean"})`
+  (sum / mean / min / max / count, groups sorted by key)
 - **Load** — write the cleaned data to CSV, JSON, or a SQLite table
   (`app/load.py`)
 - **Pipeline** — run extract → transforms → load in one call and get a
