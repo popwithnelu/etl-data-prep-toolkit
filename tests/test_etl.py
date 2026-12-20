@@ -83,6 +83,26 @@ def test_full_pipeline_on_sample(tmp_path):
         load(pd.DataFrame({"a": [1]}), str(tmp_path / "x.xml"))
 
 
+def test_rename_columns():
+    df = pd.DataFrame({"qty": [1, 2], "amt": [9.5, 4.0], "region": ["west", "east"]})
+    out = t.rename_columns(df, {"qty": "quantity", "amt": "amount"})
+    assert list(out.columns) == ["quantity", "amount", "region"]
+    assert list(out["quantity"]) == [1, 2]
+    # original frame is untouched
+    assert list(df.columns) == ["qty", "amt", "region"]
+    # swapping two names is allowed (neither target is a true collision)
+    swapped = t.rename_columns(df, {"qty": "amt", "amt": "qty"})
+    assert list(swapped.columns) == ["amt", "qty", "region"]
+    with pytest.raises(ValueError):
+        t.rename_columns(df, {"nope": "x"})
+    with pytest.raises(ValueError):
+        t.rename_columns(df, {})
+    with pytest.raises(ValueError):
+        t.rename_columns(df, {"qty": "region"})
+    with pytest.raises(ValueError):
+        t.rename_columns(df, {"qty": "amount", "amt": "amount"})
+
+
 def test_aggregate_groups_and_summarizes():
     df = pd.DataFrame({
         "region": ["west", "east", "west", "east", "west"],
