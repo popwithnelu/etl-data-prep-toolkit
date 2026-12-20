@@ -10,7 +10,10 @@ tools do with drag-and-drop, done in code.
 - **Extract** — read `.csv` and `.json` files into pandas DataFrames
   (`app/extract.py`)
 - **Transform** — small chainable cleaning steps (`app/transform.py`):
-  normalize column names (`Order Date ` → `order_date`), strip whitespace,
+  normalize column names (`Order Date ` → `order_date`), rename columns
+  with an explicit mapping (`rename_columns(df, {"qty": "quantity"})`,
+  with checks for unknown, duplicate, or colliding target names),
+  strip whitespace,
   drop duplicates, fill missing values, coerce columns to numbers, parse
   dates, filter rows by range, add derived columns, and group-and-summarize
   with `aggregate(df, "region", {"revenue": "sum", "quantity": "mean"})`
