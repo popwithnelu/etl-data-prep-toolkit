@@ -21,6 +21,32 @@ def normalize_columns(df: pd.DataFrame) -> pd.DataFrame:
     return out
 
 
+def rename_columns(df: pd.DataFrame, mapping: dict[str, str]) -> pd.DataFrame:
+    """Rename columns using an explicit {old_name: new_name} mapping.
+
+    The code version of a visual "Rename" step: useful after
+    normalize_columns() when a source file's names are technically clean
+    but not the names downstream code expects, e.g.
+    rename_columns(df, {"qty": "quantity", "amt": "amount"}).
+    Raises ValueError for an empty mapping, a source column that does
+    not exist, or a target name that would collide with an existing
+    column that is not itself being renamed.
+    """
+    if not mapping:
+        raise ValueError("mapping must not be empty")
+    for old in mapping:
+        if old not in df.columns:
+            raise ValueError(f"unknown column: {old}")
+    targets = list(mapping.values())
+    if len(set(targets)) != len(targets):
+        raise ValueError("duplicate target column in mapping")
+    collisions = [name for name in targets
+                  if name in df.columns and name not in mapping]
+    if collisions:
+        raise ValueError(f"target column already exists: {collisions[0]}")
+    return df.rename(columns=mapping)
+
+
 def strip_strings(df: pd.DataFrame) -> pd.DataFrame:
     out = df.copy()
     for col in out.columns:
