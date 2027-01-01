@@ -119,3 +119,27 @@ def test_aggregate_groups_and_summarizes():
         t.aggregate(df, "nope", {"revenue": "sum"})
     with pytest.raises(ValueError):
         t.aggregate(df, "region", {})
+
+
+def test_join_tables_enriches_rows():
+    sales = pd.DataFrame({
+        "order_id": [1, 2, 3],
+        "product_id": [10, 20, 99],
+        "quantity": [2, 1, 5],
+    })
+    products = pd.DataFrame({
+        "product_id": [10, 20],
+        "category": ["books", "games"],
+    })
+    inner = t.join_tables(sales, products, "product_id")
+    assert list(inner["order_id"]) == [1, 2]  # unmatched product 99 dropped
+    assert list(inner["category"]) == ["books", "games"]
+    left = t.join_tables(sales, products, "product_id", how="left")
+    assert list(left["order_id"]) == [1, 2, 3]
+    assert pd.isna(left.loc[2, "category"])  # no lookup row for product 99
+    with pytest.raises(ValueError):
+        t.join_tables(sales, products, "product_id", how="cross")
+    with pytest.raises(ValueError):
+        t.join_tables(sales, products, "nope")
+    with pytest.raises(ValueError):
+        t.join_tables(sales, pd.DataFrame({"id": [10]}), "product_id")
