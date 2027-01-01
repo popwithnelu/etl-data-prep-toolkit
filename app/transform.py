@@ -130,3 +130,26 @@ def aggregate(df: pd.DataFrame, by: str, metrics: dict[str, str]) -> pd.DataFram
             raise ValueError(f"unknown aggregation: {how}")
     grouped = df.groupby(by, as_index=False, sort=True).agg(metrics)
     return grouped.reset_index(drop=True)
+
+
+_JOIN_HOWS = {"inner", "left", "right", "outer"}
+
+
+def join_tables(df: pd.DataFrame, other: pd.DataFrame, on: str,
+                how: str = "inner") -> pd.DataFrame:
+    """Join two tables on a shared key column.
+
+    The code version of a visual "Join" tool: enrich rows with columns
+    from a lookup table, e.g. join sales to a products table on
+    "product_id" to attach each product's category. ``how`` is one of
+    inner (only matching keys), left (keep every left row), right, or
+    outer. Raises ValueError for an unknown join type or a key column
+    missing from either table.
+    """
+    if how not in _JOIN_HOWS:
+        raise ValueError(f"unknown join type: {how}")
+    if on not in df.columns:
+        raise ValueError(f"unknown column: {on}")
+    if on not in other.columns:
+        raise ValueError(f"unknown column in other table: {on}")
+    return df.merge(other, on=on, how=how).reset_index(drop=True)
