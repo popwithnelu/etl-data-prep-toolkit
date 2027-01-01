@@ -15,9 +15,13 @@ tools do with drag-and-drop, done in code.
   with checks for unknown, duplicate, or colliding target names),
   strip whitespace,
   drop duplicates, fill missing values, coerce columns to numbers, parse
-  dates, filter rows by range, add derived columns, and group-and-summarize
+  dates, filter rows by range, add derived columns, group-and-summarize
   with `aggregate(df, "region", {"revenue": "sum", "quantity": "mean"})`
-  (sum / mean / min / max / count, groups sorted by key)
+  (sum / mean / min / max / count, groups sorted by key), and join two
+  tables on a shared key with
+  `join_tables(sales, products, "product_id", how="left")`
+  (inner / left / right / outer, so rows can be enriched from a lookup
+  table)
 - **Load** — write the cleaned data to CSV, JSON, or a SQLite table
   (`app/load.py`)
 - **Pipeline** — run extract → transforms → load in one call and get a
